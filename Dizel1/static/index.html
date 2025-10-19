@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Diesel Analytics</title>
+    <script>
+        async function fetchAnalyses() {
+            const response = await fetch('/analyses/');
+            const data = await response.json();
+            const table = document.getElementById('analyses-table');
+            table.innerHTML = `
+                <tr>
+                    <th>Diesel ID</th>
+                    <th>Average Time</th>
+                    <th>Predicted Arrival</th>
+                </tr>
+            `;
+            data.forEach(analysis => {
+                const row = table.insertRow();
+                row.insertCell(0).innerText = analysis.diesel_id;
+                row.insertCell(1).innerText = analysis.average_time;
+                row.insertCell(2).innerText = analysis.predicted_arrival;
+            });
+        }
+
+        window.onload = fetchAnalyses;
+    </script>
+</head>
+<body>
+    <h1>Diesel Movement Analytics</h1>
+    <table id="analyses-table">
+    
+    </table>
+</body>
+</html>

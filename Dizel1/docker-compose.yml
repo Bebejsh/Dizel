@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: 123
+      POSTGRES_USER: 123
+      POSTGRES_DB: datab
+    ports:
+      - "5433:5432"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: always
+    ports:
+      - "5673:5672"
+      - "15672:15672"
+
+  web:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - rabbitmq
+    volumes:
+      - .:/app
+    environment:
+      - DATABASE_URL=postgresql://123:123@db:5432/datab
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+
+  simulator:
+    build: .
+    command: python simulator.py
+    restart: always
+    depends_on:
+      - rabbitmq
+    volumes:
+      - .:/app
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+  analytics:
+    build: .
+    command: python app/analytics.py
+    restart: always
+    depends_on:
+      - rabbitmq
+      - db
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+
